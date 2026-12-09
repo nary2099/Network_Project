@@ -7,7 +7,7 @@
 # 
 # Opinions are stored as an `(N, G)` int8 matrix. The inner flip loop is compiled with **Numba** on a CSR copy of the graph (the graph is fixed during the dynamics).
 
-# In[ ]:
+# In[2]:
 
 
 import networkx as nx
@@ -24,12 +24,12 @@ os.environ['MKL_NUM_THREADS'] = '1'
 os.environ['OPENBLAS_NUM_THREADS'] = '1'
 os.environ['NUMBA_NUM_THREADS'] = '1'
 np.random.seed(42)
-n_cores = 54
+n_cores = 82
 
 
 # ## 1. Network generation
 
-# In[9]:
+# In[3]:
 
 
 def create_poissonian_ring(N, lam, seed=None):
@@ -111,7 +111,7 @@ def create_poissonian_small_world(N, lam, epsilon, seed=None):
 
 # ## 2. Opinion initialisation
 
-# In[10]:
+# In[6]:
 
 
 def opinion_dynamics(graph, num_opinions=9, gamma=0.02):
@@ -139,7 +139,7 @@ def opinion_dynamics(graph, num_opinions=9, gamma=0.02):
 # * `sweep` performs `n_flips` Metropolis flip attempts **in place**. Flipping opinion `idx` of a node changes its shared-opinion count with each neighbour by exactly ±1, so ΔH is a sum of per-neighbour terms and no temporary vector is needed.
 # * Numba has its own RNG state, so `seed_numba` seeds it separately.
 
-# In[11]:
+# In[7]:
 
 
 def to_csr(G):
@@ -198,7 +198,7 @@ def sweep(opinions, indptr, indices, is_infl, n_flips, beta, alpha):
 
 # ## 4. Metrics
 
-# In[12]:
+# In[8]:
 
 
 def edge_alignments(edges, opinions):
@@ -223,7 +223,7 @@ def friends_or_enemies(edges, opinions):
 
 # ## 5. Experiment
 
-# In[13]:
+# In[9]:
 
 
 def experiment(graph, timesteps=2000, convergence_criteria=1e-4, beta=2.7, alpha=0.5, epsilon=0.175, graph_seed=42, verbose=True, gamma=0.02, csv_path=None):
@@ -267,7 +267,7 @@ def experiment(graph, timesteps=2000, convergence_criteria=1e-4, beta=2.7, alpha
 # 
 # The empirical λ values in the paper fall roughly between 2 and 5 (see the table in section 8). Set `NUM_NODES = 10**5` for the full-size run; at 10⁴ nodes it takes seconds per λ.
 
-# In[14]:
+# In[7]:
 
 
 def run_lambda(lam, epsilon=0.175, gamma=0.02, N=10**5, burn=400, avg=200, seed=42,
@@ -338,12 +338,10 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 infl_175 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
-infl_175.to_csv('epsilons/infl_0175.csv', index=False)
+infl_175.to_csv('epsilons/infl_175.csv', index=False)
 print(f'\nElapsed: {(time.perf_counter() - start) / 60:.1f} min')
 
 
@@ -368,9 +366,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 no_175 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 no_175.to_csv('epsilons/no_175.csv', index=False)
@@ -401,9 +397,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 infl_1 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 infl_1.to_csv('epsilons/infl_1.csv', index=False)
@@ -433,9 +427,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 no_1 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 no_1.to_csv('epsilons/no_1.csv', index=False)
@@ -467,9 +459,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 infl_25 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 infl_25.to_csv('epsilons/infl_25.csv', index=False)
@@ -499,9 +489,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 no_25 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 no_25.to_csv('epsilons/no_25.csv', index=False)
@@ -533,9 +521,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 infl_5 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 infl_5.to_csv('epsilons/infl_5.csv', index=False)
@@ -564,9 +550,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 no_5 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 no_5.to_csv('epsilons/no_5.csv', index=False)
@@ -597,9 +581,7 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 infl_75 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 infl_75.to_csv('epsilons/infl_75.csv', index=False)
@@ -628,16 +610,14 @@ for r in jobs:                                   # each result arrives as soon a
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 no_75 = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 no_75.to_csv('epsilons/no_75.csv', index=False)
 print(f'\nElapsed: {(time.perf_counter() - start) / 60:.1f} min')
 
 
-# In[8]:
+# In[ ]:
 
 
 one = pd.read_csv('epsilons/infl_1.csv')
@@ -664,7 +644,7 @@ plt.legend()
 plt.savefig('epsilons/infl.png')
 
 
-# In[9]:
+# In[ ]:
 
 
 one = pd.read_csv('epsilons/no_1.csv')
@@ -690,7 +670,7 @@ plt.savefig('epsilons/no_infl.png')
 
 # ## 6.2 Mathematical Graphs
 
-# In[ ]:
+# In[10]:
 
 
 def run_lambda_erdos(lam, gamma=0.02, N=10**5, burn=400, avg=200, seed=42,
@@ -742,12 +722,12 @@ def run_lambda_erdos(lam, gamma=0.02, N=10**5, burn=400, avg=200, seed=42,
             'sweeps_total': burn + extra + avg}
 
 
-# In[ ]:
+# In[11]:
 
 
 start = time.perf_counter()
 lams = np.round(np.arange(4, 20.1, 0.1), 3)
-GAMMA = 0.2
+GAMMA = 0.02
 
 print(f'Using {n_cores} cores, {len(lams)} λ values: {list(lams)}')
 print(f'First running: {list(lams[:n_cores])}\n', flush=True)
@@ -763,9 +743,7 @@ for r in jobs:
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 erdos_infl = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 erdos_infl.to_csv('erdos/erdos_infl.csv', index=False)
@@ -773,7 +751,7 @@ print(f'\nElapsed: {(time.perf_counter() - start) / 60:.1f} min')
 erdos_infl
 
 
-# In[ ]:
+# In[12]:
 
 
 start = time.perf_counter()
@@ -794,9 +772,7 @@ for r in jobs:
     mins = (time.perf_counter() - start) / 60
     print(f"✓ λ = {r['lambda']:.2f}  ψ = {r['psi_steady_mean']:.4f}  "
           f"k⁺ = {r['k_positive']:.3f}   [{len(rows)}/{len(lams)} done, {mins:.1f} min]")
-    if left:
-        print(f"  still running / queued: {left[:n_cores]}{' …' if len(left) > n_cores else ''}",
-              flush=True)
+
 
 erdos_no = pd.DataFrame(rows).sort_values('lambda').reset_index(drop=True)
 erdos_no.to_csv('erdos/erdos_no.csv', index=False)
@@ -804,12 +780,19 @@ print(f'\nElapsed: {(time.perf_counter() - start) / 60:.1f} min')
 erdos_no
 
 
-# 
-# plt.plot(erdos_infl['k_positive'], erdos_infl['psi_steady_mean'], label='influencers')
-# plt.plot(erdos_no['k_positive'], erdos_no['psi_steady_mean'], label='no influencers')
-# plt.xlabel('k${^+}$')
-# plt.ylabel('polarisation')
-# plt.legend()
+# In[14]:
+
+
+erdos_infl = pd.read_csv('erdos/erdos_infl.csv')
+erdos_no = pd.read_csv('erdos/erdos_no.csv')
+
+plt.plot(erdos_infl['k_positive'], erdos_infl['psi_steady_mean'], label='influencers')
+plt.plot(erdos_no['k_positive'], erdos_no['psi_steady_mean'], label='no influencers')
+plt.xlabel('k${^+}$')
+plt.ylabel('polarisation')
+plt.legend()
+plt.savefig('erdos/erdos_plot.png')
+
 
 # ## 7. Empirical Graphs
 
@@ -857,6 +840,7 @@ plt.ylabel('polarisation')
 plt.title('Friendship Network')
 
 plt.legend()
+plt.savefig('empirical_graphs/plots/LastFM.png')
 
 
 # <h2>7.2 High school temporal contacts — Facebook</h2>
@@ -908,6 +892,7 @@ plt.xlabel('timesteps')
 plt.ylabel('polarisation')
 plt.title('High school temporal contacts — Facebook')
 plt.legend()
+plt.savefig('empirical_graphs/plots/high_school_facebook.png')
 
 
 # <h2>7.3 Ugandan Villages</h2>
@@ -953,8 +938,8 @@ ugandan4_no = experiment(graph=G, verbose=True, convergence_criteria=0, gamma=0.
 # In[ ]:
 
 
-infl = pd.read_csv('empirical_graphs/influencers/ugandan_villages_4.csv')
-no_infl = pd.read_csv('empirical_graphs/no_influencers/ugandan_villages_4.csv')
+infl = pd.read_csv('empirical_graphs/influencers/ugandan_village_4.csv')
+no_infl = pd.read_csv('empirical_graphs/no_influencers/ugandan_village_4.csv')
 
 plt.plot(infl['timestep'], infl['polarisation'], label='influencers')
 plt.plot(infl['timestep'], no_infl['polarisation'], label='no_influencers')
@@ -963,6 +948,7 @@ plt.xlabel('timesteps')
 plt.ylabel('polarisation')
 plt.title('Ugandan Village 4')
 plt.legend()
+plt.savefig('empirical_graphs/plots/ugandan_village_4.png')
 
 
 # In[ ]:
@@ -986,15 +972,15 @@ for block in re.finditer(r"\bedge\s*\[(.*?)\]", text, re.S):
     s = int(re.search(r"\bsource\s+(-?\d+)", body).group(1))
     t = int(re.search(r"\btarget\s+(-?\d+)", body).group(1))
     G.add_edge(s, t)
-ugandan10_infl = experiment(graph=G, verbose=True, convergence_criteria=0, csv_path='empirical_graphs/influencers/ugandan_villages_10.csv')
-ugandan10_no = experiment(graph=G, verbose=True, convergence_criteria=0, gamma=0.0, csv_path='empirical_graphs/no_influencers/ugandan_villages_10.csv') 
+ugandan10_infl = experiment(graph=G, verbose=True, convergence_criteria=0, csv_path='empirical_graphs/influencers/ugandan_village_10.csv')
+ugandan10_no = experiment(graph=G, verbose=True, convergence_criteria=0, gamma=0.0, csv_path='empirical_graphs/no_influencers/ugandan_village_10.csv') 
 
 
 # In[ ]:
 
 
-infl = pd.read_csv('empirical_graphs/influencers/ugandan_villages_10.csv')
-no_infl = pd.read_csv('empirical_graphs/no_influencers/ugandan_villages_10.csv')
+infl = pd.read_csv('empirical_graphs/influencers/ugandan_village_10.csv')
+no_infl = pd.read_csv('empirical_graphs/no_influencers/ugandan_village_10.csv')
 
 plt.plot(infl['timestep'], infl['polarisation'], label='influencers')
 plt.plot(infl['timestep'], no_infl['polarisation'], label='no_influencers')
@@ -1003,6 +989,7 @@ plt.xlabel('timesteps')
 plt.ylabel('polarisation')
 plt.title('Ugandan Village 10')
 plt.legend()
+plt.savefig('empirical_graphs/plots/ugandan_village_10.png')
 
 
 # <h2>7.4 Aarhus Computer Science Department</h2>
@@ -1056,6 +1043,8 @@ plt.title('Aarhus CS Department')
 
 plt.legend()
 
+plt.savefig('empirical_graphs/plots/aarhus_cs_department.png')
+
 
 # <h2>7.5 Wikipedia edit wars</h2>
 # <br>
@@ -1105,17 +1094,18 @@ plt.xlabel('timesteps')
 plt.ylabel('polarisation')
 plt.title('Wikipedia Edit Wars')
 plt.legend()
+plt.savefig('empirical_graphs/plots/wiki_edit_wars.png')
 
 
 # In[ ]:
 
 
-friends = pd.read_csv('empirical_graphs/influencers/friends.csv')['polarisation']
-facebook = pd.read_csv('empirical_graphs/influencers/facebook.csv')['polarisation']
-ugandan_4 = pd.read_csv('empirical_graphs/influencers/ugandan_4.csv')['polarisation']
-ugandan_10 = pd.read_csv('empirical_graphs/influencers/ugandan_10.csv')['polarisation']
-aarhus = pd.read_csv('empirical_graphs/influencers/aarhus.csv')['polarisation']
-wiki = pd.read_csv('empirical_graphs/influencers/wiki.csv')['polarisation']
+friends = pd.read_csv('empirical_graphs/influencers/LastFM.csv')['polarisation']
+facebook = pd.read_csv('empirical_graphs/influencers/high_school_facebook.csv')['polarisation']
+ugandan_4 = pd.read_csv('empirical_graphs/influencers/ugandan_village_4.csv')['polarisation']
+ugandan_10 = pd.read_csv('empirical_graphs/influencers/ugandan_village_10.csv')['polarisation']
+aarhus = pd.read_csv('empirical_graphs/influencers/aarhus_cs_department.csv')['polarisation']
+wiki = pd.read_csv('empirical_graphs/influencers/wiki_edit_wars.csv')['polarisation']
 
 t = range(0, 2001)
 plt.figure(figsize=(10, 5))
@@ -1130,18 +1120,19 @@ plt.plot(t, wiki, label='Wikipedia Edit Wars')
 
 plt.legend(loc='center left', bbox_to_anchor=(1.02, 0.5))
 plt.tight_layout()
+plt.savefig('empirical_graphs/plots/empirical_infl.png')
 plt.show()
 
 
 # In[ ]:
 
 
-friends = pd.read_csv('empirical_graphs/no_influencers/friends.csv')['polarisation']
-facebook = pd.read_csv('empirical_graphs/no_influencers/facebook.csv')['polarisation']
-ugandan_4 = pd.read_csv('empirical_graphs/no_influencers/ugandan_4.csv')['polarisation']
-ugandan_10 = pd.read_csv('empirical_graphs/no_influencers/ugandan_10.csv')['polarisation']
-aarhus = pd.read_csv('empirical_graphs/no_influencers/aarhus.csv')['polarisation']
-wiki = pd.read_csv('empirical_graphs/no_influencers/wiki.csv')['polarisation']
+friends = pd.read_csv('empirical_graphs/no_influencers/LastFM.csv')['polarisation']
+facebook = pd.read_csv('empirical_graphs/no_influencers/high_school_facebook.csv')['polarisation']
+ugandan_4 = pd.read_csv('empirical_graphs/no_influencers/ugandan_village_4.csv')['polarisation']
+ugandan_10 = pd.read_csv('empirical_graphs/no_influencers/ugandan_village_10.csv')['polarisation']
+aarhus = pd.read_csv('empirical_graphs/no_influencers/aarhus_cs_department.csv')['polarisation']
+wiki = pd.read_csv('empirical_graphs/no_influencers/wiki_edit_wars.csv')['polarisation']
 
 plt.figure(figsize=(10, 5))
 plt.title('Different Networks without Influencers')
@@ -1154,6 +1145,7 @@ plt.plot(t, wiki, label='Wikipedia Edit Wars')
 
 plt.legend(loc='center left', bbox_to_anchor=(1.02, 0.5))
 plt.tight_layout()
+plt.savefig('empirical_graphs/plots/empirical_no.png')
 plt.show()
 
 
